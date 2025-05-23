@@ -1,0 +1,38 @@
+{
+    "default": {
+        "val": ["Soissons", "Nantes", "Grenoble", "Dole", "LeMans", "Macon", "Sens", "AbbevilleArras", "Blois", "LeHavre", "Antibes", "LaChatre", "VieuxBoucaut",
+                "SaintMarcellin", "Saintes", "Fontainebleau", "Vaison", "Chartres", "LeBlanc", "Autun"],
+        "test": ["Dunkerque", "SaintMalo", "SaintMalo2", "LaonNoyon", "Cambrai", "Clermont", "LePuy", "SaintOmer"]
+    },
+    "folds": {
+        "all": ["Dunkerque", "SaintMalo", "SaintMalo2", "LaonNoyon", "Cambrai", "Clermont", "LePuy", "SaintOmer"],
+        "fold1": {
+            "test": ["Dunkerque"],
+            "val_seed": 345235
+        },
+        "fold2": {
+            "test": ["SaintMalo", "SaintMalo2"],
+            "val_seed": 345235
+        },
+        "fold3": {
+            "test": ["LaonNoyon"],
+            "val_seed": 345235
+        },
+        "fold4": {
+            "test": ["Cambrai"],
+            "val_seed": 345235
+        },
+        "fold5": {
+            "test": ["Clermont"],
+            "val_seed": 345235
+        },
+        "fold6": {
+            "test": ["LePuy"],
+            "val_seed": 345235
+        },
+        "fold7": {
+            "test": ["SaintOmer"],
+            "val_seed": 345235
+        }
+    }
+}

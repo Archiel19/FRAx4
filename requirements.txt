@@ -1,0 +1,13 @@
+torch
+torchvision
+pillow
+opencv-python
+rasterio
+geojson
+tqdm
+py7zr
+wandb
+huggingface-hub
+-e pytorch-CycleGAN-and-pix2pix
+git+https://github.com/Archiel19/dynamic-network-architectures.git@add_padding_opt#egg=dynamic_network_architectures
+git+https://github.com/MIC-DKFZ/nnUNet.git@master#egg=nnunetv2

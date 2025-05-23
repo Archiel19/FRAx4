@@ -1,0 +1,176 @@
+{
+    "save_ext": {
+        "raster": "jpeg",
+        "labels": "png"
+    },
+
+    "historical_styles": ["Cassini", "Etat-Major", "SCAN50"],
+    "modern_style": "Plan IGN",
+    "coordinate_file": "dataset/data/cassini_sheet_mosaic.geojson",
+
+    "test_sheets": [
+        "Dunkerque",
+        "SaintMalo",
+        "SaintMalo2",
+        "LaonNoyon",
+        "Cambrai",
+        "Clermont",
+        "LePuy",
+        "SaintOmer"
+    ],
+    
+    "qgis": {
+        "project_name": "dataset/data/FRAx4.qgz",
+        "ppi": 150,
+        "crs": "EPSG:2154",
+        "local_layer_sources": {
+            "Cassini": {
+                "url": "https://www.dropbox.com/scl/fi/b8se1fdi95r7029gzbbdb/cassini_gt_FRAx4.zip?rlkey=mom2rgwjrjenndqr5ztql6pp7&st=3n61xzvm&dl=1",
+                "save_path": "dataset/data/cassini_gt_FRAx4",
+                "layer_ext": "geojson",
+                "layers": [
+                    "forests_processed",
+                    "cities_and_domains",
+                    "hydrography_network",
+                    "hydrography_areas",
+                    "roads_clean_topology"
+                ]
+            },
+            "Etat-Major": {
+                "url": "https://www.dropbox.com/scl/fi/puuxos9s8p5gbzrz610ts/etat-major_gt_FRAx4.zip?rlkey=2ytmb86oi7t5n3hym1zc9ta3l&st=md3r1wy9&dl=1",
+                "save_path": "dataset/data/etat-major_gt_FRAx4",
+                "layer_ext": "gpkg",
+                "layers": [
+                    "ocs_ancien_sans_bati",
+                    "batiment",
+                    "troncon_de_cours_d_eau",
+                    "eau",
+                    "troncon_de_route"
+                ]
+            }
+        }
+    },
+    
+    "seg_classes": {
+        "order": ["forest", "building", "hydro","road"],
+        "subclasses": {
+            "forest": ["forest"],
+            "building": ["building"],
+            "hydro": ["hydro_surf","hydro_line"],
+            "road": ["road"]
+        },
+        "class_colors": {
+            "forest": [155,235,81],
+            "building": [235,0,41],
+            "hydro": [45,196,235],
+            "road": [235,135,80]
+        }
+    },
+
+    "datasets": {
+        "printing_scale": 40000,
+        "min_side_px": 1000,
+        "Plan IGN": {
+            "labels": {
+                "sources": {
+                    "forest": "ign_forest",
+                    "building": "ign_building",
+                    "hydro_surf": "ign_hydro_surf",
+                    "hydro_line": "ign_hydro_line",
+                    "road": "ign_road"
+                }
+            }
+        },
+        "Cassini": {
+            "class_colors": {
+                "forest": [79,96,71],
+                "building": [156,69,65],
+                "hydro": [117,150,145],
+                "road": [188,157,83]
+            },
+            "modern": {
+                "printing_scale": 80000,
+                "processing": {
+                    "road": {
+                        "operation": "erode",
+                        "kernel_width": 3
+                    },
+                    "hydro_line": {
+                        "operation": "dilate",
+                        "kernel_width": 3
+                    }
+                }
+            },
+            "labels": {
+                "sources": {
+                    "forest": "forests_processed",
+                    "building": "cities_and_domains",
+                    "hydro_line": "hydrography_network",
+                    "hydro_surf": "hydrography_areas",
+                    "road": "roads_clean_topology"
+                },
+                "processing": {
+                }
+            }
+        },
+        "Etat-Major": {
+            "class_colors": {
+                "forest": [185,177,140],
+                "building": [191,113,109],
+                "hydro": [109,128,134],
+                "road": [58,56,43]
+            },
+            "modern": {
+                "printing_scale": 8000,
+                "processing": {
+                    "forest": {
+                        "operation": "open",
+                        "kernel_width": 25
+                    },
+                    "hydro_line": {
+                        "operation": "dilate",
+                        "kernel_width": 5
+                    }
+                }
+            },
+            "labels": {
+                "sources": {
+                    "forest": "ocs_ancien_sans_bati",
+                    "building": "batiment",
+                    "hydro_line": "troncon_de_cours_d_eau",
+                    "hydro_surf": "eau",
+                    "road": "troncon_de_route"
+                },
+                "processing": {
+                }
+            }
+        },
+        "SCAN50": {
+            "class_colors": {
+                "forest": [177,234,183],
+                "building": [10,10,10],
+                "hydro": [101,163,236],
+                "road": [60,60,60]
+            },
+            "modern": {
+                "printing_scale": 8000,
+                "processing": {
+                    "road": {
+                        "operation": "dilate_with_border",
+                        "kernel_width": 15,
+                        "border_width": 9,
+                        "fill_color": [255, 255, 255]
+                    },
+                    "hydro_line": {
+                        "operation": "dilate",
+                        "kernel_width": 5
+                    },
+                    "forest": {
+                        "operation": "open",
+                        "kernel_width": 25
+                    }
+                }
+            }
+        }
+    }
+}

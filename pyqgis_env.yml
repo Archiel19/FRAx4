@@ -1,0 +1,11 @@
+name: pyqgis_env
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - qgis=3.42.0
+  - gdal=3.10.2
+  - pip
+  - pip:
+    - -r requirements.txt
