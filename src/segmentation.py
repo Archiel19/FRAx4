@@ -272,6 +272,10 @@ def argparser():
     )
 
     args = parser.parse_args()
+    for key, val in vars(args).items():
+        if ('dir' in key or 'path' in key) and val is not None:
+            setattr(args, key, os.path.abspath(val))
+
     if len(args.unet_kernel_sizes) != len(args.unet_strides):
         raise Exception("Length of U-Net kernel sizes and U-Net strides should be the same.")
     args.unet_num_stages = len(args.unet_kernel_sizes)
@@ -580,8 +584,9 @@ class SegmentationTrainer(Segmentation):
             split_config = self.split_config[f"fold{self.args.fold_number}"]
 
         if "val_seed" in split_config:
+            test_split = split_config.get("test", [])
             train_val_set = SegmentationDatasetTrain(
-                **dataset_kwargs, include_sheets=all_sheets, exclude_sheets=split_config["test"]
+                **dataset_kwargs, include_sheets=all_sheets, exclude_sheets=test_split
             )
             l_train = round(0.8 * len(train_val_set))
             l_val = len(train_val_set) - l_train
@@ -596,7 +601,7 @@ class SegmentationTrainer(Segmentation):
             train_set = SegmentationDatasetTrain(
                 **dataset_kwargs, include_sheets=all_sheets, exclude_sheets=val_split + test_split
             )
-            val_set = SegmentationDatasetTrain(**dataset_kwargs, include_sheets=split_config["val"])
+            val_set = SegmentationDatasetTrain(**dataset_kwargs, include_sheets=val_split)
 
         self.train_dataloader = iter(
             DataLoader(

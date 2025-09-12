@@ -53,7 +53,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--hist_styles", nargs="+",
         default=["Cassini", "Etat-Major", "SCAN50"],
-        choices=["Cassini", "Etat-Major", "SCAN50"],
         help="Styles of historical maps to print, including modern maps in historical style if '--mod-maps' is enabled",
     )
     historical_parser = parser.add_argument_group("Historical map printing options")

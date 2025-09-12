@@ -98,6 +98,8 @@ if __name__ == "__main__":
         help="Class names of the output density images that will be georeferenced and merged.",
     )
     args = parser.parse_args()
+    args.output_dir = os.path.abspath(args.output_dir)
+    args.dataset_dir = os.path.abspath(args.dataset_dir)
 
     if not os.path.exists(args.output_dir):
         raise FileNotFoundError(f"{args.output_dir} is not a directory")

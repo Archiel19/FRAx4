@@ -23,7 +23,7 @@ We introduce <b>FRAx4</b>, a new dataset of historical maps tailored for analyzi
   - [Dataset content](#dataset-content)
   - [Dataset structure](#dataset-structure)
   - [Data sources](#data-sources)
-  - [Building from scratch](#building-from-scratch)
+  - [Build from scratch](#build-from-scratch)
   - [Download](#download)
 - [Training](#training)
   - [Dataset splits](#dataset-splits)
@@ -110,7 +110,7 @@ For convenience, `historical/raster_labeled/` contains a duplicate of the labele
 ## Data sources
 The raw data sources that we use to build our dataset are detailed in [Data sources](./dataset/data/README.md).
 
-## Building from scratch
+## Build from scratch
 
 First, install the repository and set up the `pyqgis_env` environment with conda (see [Install](#install)). Then, generate the dataset by running:
 ```
@@ -119,6 +119,12 @@ python3 dataset/generate_dataset.py --hist_maps --hist_labels --mod_maps --mod_l
 Replace `<num_workers>` with the number of concurrent processes you want to use for downloading and processing the data. `--num_workers 0` will use the main process only. Run `python3 dataset/generate_dataset.py -h` for a complete list of options.
 
 By default, the dataset is generated in the root directory of the repository.
+
+If the dataset generation fails for whatever reason, run the code again: only the missing tiles will be generated.
+
+### Customize
+
+The code, data and settings that are used to generate the dataset can be found in the `dataset` folder. Please refer to the [README](./dataset/README.md) for instructions on how to build your own historical map segmentation dataset. 
 
 ## Download
 
@@ -140,6 +146,12 @@ A subset of the dataset can be isolated by specifying `all` (again, `test` and `
 
 For cross-validation, the splits for each fold are nested inside a main split definition.
 
+### For a custom dataset
+
+Create your own JSON file based on `src/dataset_splits.json`. For each split, you may optionally specify the partitions `all`, `test` and `val` or `val_seed` (`val_seed` takes precedence over `val`). To define cross-validation folds, the name of the root key does not matter, but the folds inside should be named `fold1` ... `foldN`, and the `all` partition should be outside of any folds.
+
+The values of each partition should be map sheet names, or alternatively the identifiers of the rectangles used to delimit the dataset area.
+
 ## U-Net
 Train a U-Net segmentation model by running:
 ```
@@ -151,6 +163,33 @@ scripts/train_unet.sh <map style> <baseline> [<fold number>]
     - **B**: weakly-supervised direct segmentation.
     - **C**: fully-supervised modern map segmentation. To be used after applying image-to-image translation with CycleGAN.
 - `fold number`: for baseline A, the fold number between 1 and 7 that defines the train/val/test split in `src/dataset_splits.json`.
+
+### Train on a custom dataset
+
+To train on a custom dataset, run `src/segmentation.py` directly:
+```
+python3 src/segmentation.py \
+        --input_path <input path> \
+        --labels_path <labels path> \
+        --split_config_path <dataset splits configuration file> \
+        --split_key <dataset split key> \
+        --output_dir <output dir> \
+        --unet_checkpoint_dir <U-Net checkpoint dir> \
+        --crop_size <crop size> \
+        train --n_epochs <epochs>
+```
+
+The main options that you will need to adjust are:
+- `input_path`: path to the directory containing the input raster images.
+- `labels_path`: path to the directory containing ground truth labels.
+- `split_config_path`: path to a JSON file containing dataset split definitions. Unused if `split_key` is empty.
+- `split_key`: key identifying a dataset split definition in the file at `split_config_path`. Leave empty to train on the whole dataset.
+- `output_dir`: output directory for logs and figures.
+- `unet_checkpoint_dir`: directory where U-Net model checkpoints will be saved.
+- `crop_size`: size of the crop that is taken from each dataset tile during training. Should be adapted depending on the scale of the map collection.
+
+Run `python3 src/segmentation.py -h` to display a full list of options.
+
 
 ## CycleGAN
 First, prepare the dataset to respect the format expected by the CycleGAN training code:
@@ -164,6 +203,40 @@ scripts/train_cyclegan.sh <map style> [<experiment name suffix>]
 - `map style`: Cassini, État-Major or SCAN50.
 - `experiment name suffix`: optional naming suffix to avoid overwriting the output of independent training runs.
 
+### Train on a custom dataset
+
+To train on a custom dataset, first you need to format it properly. In order to do so, you will need to adapt [`prepare_dataset_for_cyclegan.sh`](./scripts/prepare_dataset_for_cyclegan.sh) with the name of your dataset and its map collections ("styles") before running it.
+
+To avoid some typing, run `source scripts/constants.sh` to initialize the `$GAN_DIR` variable.
+
+Then, run `$GAN_DIR/train.py`. For example, to train with the settings used for the paper:
+```
+python3 $GAN_DIR/train.py \
+        --dataset_mode frax4 \
+        --dataroot $GAN_DIR/datasets/<dataset name>/<style> \
+        --checkpoints_dir <GAN checkpoint dir> \
+        --name <experiment name> \
+        --preprocess crop_and_resize \
+        --crop_size <crop size> \
+        --load_size 256 \
+        --lambda_identity 0.5 \
+        --lambda_translation 0.5 \
+        --lambda_cycle 1.0 \
+        --lambda_gan 1.0 \
+        --n_epochs 100 \
+        --n_epochs_decay 0 \
+        --pool_size 0 \
+        --save_by_iter \
+```
+
+The values you should change are:
+- `dataset name`: name of your custom dataset.
+- `style`: name of the target map collection.
+- `GAN checkpoint dir`: directory where CycleGAN checkpoints will be stored.
+- `experiment name`: experiment name, to identify independent separate training runs.
+- `crop size`: size of the crop that is taken from each dataset tile during training. Should be adapted depending on the scale of the map collection.
+
+Run `python3 $GAN_DIR/train.py -h` to display a full list of options.
 
 # Testing
 

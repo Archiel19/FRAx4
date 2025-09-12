@@ -16,16 +16,19 @@ def pix_to_coord(length_px: int, scale: float, ppi: int) -> float:
     return length_px / ppi * INCH_TO_MM / M_TO_MM * scale
 
 
-def get_extent(coordinates: List[Tuple[float]]) -> Extent:
+def get_extent(coordinates: List[Tuple[float]], outer: bool) -> Extent:
     """Converts the vertex coordinates of a map sheet into a horizontal and vertical extent.
 
     Map sheet polygons are slightly irregular quadrilaterals. For each polygon,
     this function extracts the xmin, ymin, xmax, ymax coordinates of a rectangle
-    inscribed in the map sheet and parallel to the equator.
+    inscribed in the map sheet and parallel to the equator. If "outer" is True, 
+    returns a rectangle that inscribes the map sheet instead.
 
     Args:
         coordinates (List[Tuple[float]]): coordinates of the points defining the
-        edges of the map sheet.
+            edges of the map sheet.
+        outer (bool): if True, returns a rectangle that inscribes the sheet,
+            otherwise returns a rectangle inscribed in the sheet.
 
     Returns:
         Extent: xmin, ymin, xmax ymax of a rectangle inscribed in the map sheet
@@ -74,11 +77,29 @@ def get_extent(coordinates: List[Tuple[float]]) -> Extent:
             if diff_left > diff_right:
                 return ordered_coords[0], ordered_coords[1]
             return ordered_coords[1], ordered_coords[2]
+        
+    def get_outer_bounds(ordered_coords: List[float]) -> Tuple[float, float]:
+        """For a list of between two and four coordinates along one axis,
+        select the two that delimit the outer extent of the map sheet.
+
+        Args:
+            ordered_coords (List[float]): ordered and deduplicated map sheet vertex
+                coordinates along one axis only (x or y).
+
+        Returns:
+            Tuple[float, float]: coordinates of the outer extent of the map sheet
+                along one axis only (x or y).
+        """
+        return ordered_coords[0], ordered_coords[-1]
 
     x_only = sorted(set(coord[0] for coord in coordinates))
     y_only = sorted(set(coord[1] for coord in coordinates))
-    xmin, xmax = get_inner_bounds(x_only)
-    ymin, ymax = get_inner_bounds(y_only)
+    if outer:
+        xmin, xmax = get_outer_bounds(x_only)
+        ymin, ymax = get_outer_bounds(y_only)
+    else:
+        xmin, xmax = get_inner_bounds(x_only)
+        ymin, ymax = get_inner_bounds(y_only)
     return Extent(xmin, ymin, xmax, ymax)
 
 

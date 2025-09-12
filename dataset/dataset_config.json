@@ -7,6 +7,8 @@
     "historical_styles": ["Cassini", "Etat-Major", "SCAN50"],
     "modern_style": "Plan IGN",
     "coordinate_file": "dataset/data/cassini_sheet_mosaic.geojson",
+    "overlap_sheets": false,
+    "sheet_id_key": "feuille",
 
     "test_sheets": [
         "Dunkerque",

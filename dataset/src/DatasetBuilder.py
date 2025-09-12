@@ -64,16 +64,24 @@ class DatasetBuilder:
         self.labels_ext = config["save_ext"]["labels"]
         self.tile_extents = self.determine_tile_extents(
             coordinate_file=self.config["coordinate_file"],
-            id_key="feuille",
-            min_tile_side_px=config["datasets"]["min_side_px"]
+            id_key=self.config["sheet_id_key"],
+            min_tile_side_px=config["datasets"]["min_side_px"],
+            outer=config["overlap_sheets"]
         )
         
-    def determine_tile_extents(self, coordinate_file: str, id_key: str, min_tile_side_px: int) -> Dict[str, Extent]:
+    def determine_tile_extents(
+        self,
+        coordinate_file: str,
+        id_key: str,
+        min_tile_side_px: int,
+        outer: bool
+    ) -> Dict[str, Extent]:
         """Converts map sheet vertex coordinates to vertical and horizontal tile extents.
         
         Map sheet polygons are slightly irregular quadrilaterals. For each 
         map sheet, this function extracts the xmin, ymin, xmax, ymax coordinates 
-        of a rectangle inscribed in the sheet.
+        of a rectangle inscribed in the sheet, or of a rectangle that inscribes 
+        the sheet if "outer" is True.
         
         Then, it subdivides the sheets into tiles respecting a minimum size constraint
         in pixels.
@@ -82,6 +90,8 @@ class DatasetBuilder:
             coordinate_file (str): geojson containing the vertex coordinates of each map sheet.
             id_key (str): name of the field containing the sheet identifier.
             min_tile_side_px (int): minimum side of the tiles, in pixels.
+            outer (bool): if True, the rectangle will inscribe the sheet. If 
+                False, the rectangle will be inscribed in the sheet.
 
         Returns:
             Dict[str, Extent]: mapping between sheet identifiers and sheet extents
@@ -103,7 +113,7 @@ class DatasetBuilder:
         for sheet in sheets:
             coords = list(geojson.utils.coords(sheet["geometry"]))
             sheet_name = re.sub("\W", "", sheet["properties"][id_key])
-            extent = get_extent(coords)
+            extent = get_extent(coords, outer)
             sub_extents, sub_x, sub_y = subdivide_extent(extent, min_tile_side_m)
             strlen_x = len(str(sub_x))
             strlen_y = len(str(sub_y))
