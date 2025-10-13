@@ -4,6 +4,8 @@
 Marta López-Rauhut, Hongyu Zhou, [Loic Landrieu](https://loiclandrieu.com), [Mathieu Aubry](https://mathieuaubry.github.io)
 </div>
 
+Official implementation of [Segmenting France Across Four Centuries](https://arxiv.org/pdf/2505.24824) (ICDAR 2025).
+
 ![Historical Map Segmentation](images/teaser.png "Semantic segmentation of historical maps of France spanning four centuries")
 
 Historical maps pre-date satellite imagery, offering insights into centuries of landscape transformation before the 1950s. Unlocking this information can, for example, support the development of sustainable long-term policies.
@@ -297,7 +299,16 @@ Run `python3 src/segmentation.py -h` to display more options. `crop_size` should
 
 # Citation
 
-Coming soon
+```
+@inproceedings{lopez2025segmenting,
+  title={Segmenting France Across Four Centuries},
+  author={L{\'o}pez-Rauhut, Marta and Zhou, Hongyu and Aubry, Mathieu and Landrieu, Loic},
+  booktitle={International Conference on Document Analysis and Recognition},
+  pages={3--22},
+  year={2025},
+  organization={Springer}
+}
+```
 
 # Acknowledgements
 
