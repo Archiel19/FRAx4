@@ -1,9 +1,22 @@
 import os
+import sys
 from types import SimpleNamespace
 
 import torch
-from cyclegan_and_pix2pix.models.test_model import TestModel
 from dynamic_network_architectures.architectures.unet import ResidualEncoderUNet
+
+# The bundled CycleGAN fork uses its original top-level-package import layout.
+# Add its package directory explicitly so it works through the editable install
+# as well as when the repository is used outside the submodule directory.
+_CYCLEGAN_PACKAGE_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "pytorch-CycleGAN-and-pix2pix",
+    "cyclegan_and_pix2pix",
+)
+if _CYCLEGAN_PACKAGE_DIR not in sys.path:
+    sys.path.insert(0, _CYCLEGAN_PACKAGE_DIR)
+
+from models.test_model import TestModel
 
 
 def build_unet(args: dict) -> ResidualEncoderUNet:

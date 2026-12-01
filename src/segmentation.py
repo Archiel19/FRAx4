@@ -273,7 +273,7 @@ def argparser():
 
     args = parser.parse_args()
     for key, val in vars(args).items():
-        if ('dir' in key or 'path' in key) and val is not None:
+        if ('dir' in key or 'path' in key) and val:
             setattr(args, key, os.path.abspath(val))
 
     if len(args.unet_kernel_sizes) != len(args.unet_strides):
