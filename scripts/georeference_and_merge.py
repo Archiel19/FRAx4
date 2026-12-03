@@ -1,46 +1,24 @@
 import argparse
-import csv
-import json
 import os
+import sys
 
-import numpy as np
-import processing
-import rasterio
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from georeference import georeference_tile, load_crs_and_extents
 from osgeo import gdal
-from PIL import Image
-from processing.core.Processing import Processing
 from qgis.core import QgsApplication
 from tqdm import tqdm
 
-# Initialize QGIS Application
-os.environ["QT_QPA_PLATFORM"] = "offscreen"
+QgsApplication.setPrefixPath(os.environ.get("QGIS_PREFIX_PATH", sys.prefix), True)
 qgs = QgsApplication([], False)
 qgs.initQgis()
+
+import processing
+from processing.core.Processing import Processing
+
 Processing.initialize()
 
 gdal.PushErrorHandler("CPLQuietErrorHandler")
-
-
-def georeference_tile(in_path, out_path, extent, crs):
-    img = np.array(Image.open(in_path))
-    height, width, channels = img.shape
-    transform = rasterio.transform.from_bounds(*extent, width=width, height=height)
-    with rasterio.open(
-        out_path,
-        "w",
-        driver="GTiff",
-        width=width,
-        height=height,
-        dtype=img.dtype,
-        count=channels,
-        transform=transform,
-        crs={"init": crs},
-        compress="LZW",
-        tiled=True,
-        blockxsize=256,
-        blockysize=256,
-    ) as dst:
-        dst.write(np.transpose(img, (2, 0, 1)))
 
 
 def merge_tiles(input_paths, output_path):
@@ -60,32 +38,9 @@ def merge_tiles(input_paths, output_path):
     )
 
 
-def load_crs_and_extents(dataset_dir):
-    coord_path = os.path.join(dataset_dir, "tile_extents.csv")
-    config_path = os.path.join(dataset_dir, "settings.json")
-
-    if not os.path.isfile(coord_path):
-        raise FileNotFoundError(f"Missing tile_extents.csv at {coord_path}")
-    if not os.path.isfile(config_path):
-        raise FileNotFoundError(f"Missing settings.json at {config_path}")
-
-    with open(config_path, "r") as f:
-        config = json.load(f)
-        crs = config["qgis"]["crs"]
-
-    with open(coord_path, "r") as f:
-        reader = csv.reader(f)
-        next(reader, None)  # skip header
-        extents = list(reader)
-
-    return crs, extents
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser("Georeference predictions")
-    parser.add_argument(
-        "--output_dir", default="../output", help="Path to segmentation testing output directory."
-    )
+    parser.add_argument("--output_dir", default="../output", help="Path to segmentation testing output directory.")
     parser.add_argument(
         "--dataset_dir",
         default="../dataset/FRAx4",
@@ -95,9 +50,19 @@ if __name__ == "__main__":
         "--targets",
         nargs="+",
         default=["Forest"],
-        help="Class names of the output density images that will be georeferenced and merged.",
+        help="Names of the output images that will be georeferenced and merged.",
+    )
+    parser.add_argument(
+        "--ext",
+        nargs="+",
+        default=["png"],
+        help="Original file extensions of the images that will be georeferenced. One for each target.",
     )
     args = parser.parse_args()
+
+    if len(args.targets) != len(args.ext):
+        raise RuntimeError("Length of '--ext' and '--targets' should match.")
+    
     args.output_dir = os.path.abspath(args.output_dir)
     args.dataset_dir = os.path.abspath(args.dataset_dir)
 
@@ -133,6 +98,9 @@ if __name__ == "__main__":
             out_path = os.path.join(args.output_dir, "figures", tile_name, f"{target}.tif")
             if not os.path.exists(in_path):
                 tqdm.write(f"File {in_path} does not exist. Skipping...")
+                continue
+            if os.path.exists(out_path):
+                tqdm.write(f"File {out_path} already exists. Skipping...")
                 continue
             georeference_tile(in_path, out_path, extent, crs)
             sheet_tiles.append(out_path)

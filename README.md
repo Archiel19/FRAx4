@@ -26,13 +26,16 @@ We introduce <b>FRAx4</b>, a new dataset of historical maps tailored for analyzi
   - [Dataset structure](#dataset-structure)
   - [Data sources](#data-sources)
   - [Build from scratch](#build-from-scratch)
-  - [Download](#download)
+  - [Dataset download](#dataset-download)
 - [Training](#training)
   - [Dataset splits](#dataset-splits)
   - [U-Net](#u-net)
   - [CycleGAN](#cyclegan)
 - [Testing](#testing)
 - [Inference](#inference)
+- [Predictions](#predictions)
+  - [Prediction format](#prediction-format)
+  - [Prediction download](#prediction-download)
 - [Citation](#citation)
 - [Acknowledgments](#acknowledgements)
 
@@ -55,7 +58,7 @@ conda activate pyqgis_env
 ```
 Specifically, activate this environment if you want to:
 - Download and process the original historical annotations (see [Original annotations](./dataset/data/README.md#original-annotations))
-- Generate the dataset from scratch (see [Building from scratch](#building-from-scratch))
+- Generate the dataset from scratch (see [Build from scratch](#build-from-scratch))
 - Predict forest densities over France (see [Testing](#testing))
 
 ## Pip
@@ -128,12 +131,13 @@ If the dataset generation fails for whatever reason, run the code again: only th
 
 The code, data and settings that are used to generate the dataset can be found in the `dataset` folder. Please refer to the [README](./dataset/README.md) for instructions on how to build your own historical map segmentation dataset. 
 
-## Download
+## Dataset download
 
 You can download the dataset directly from HuggingFace by running:
 ```
 python3 scripts/download_dataset.py
 ```
+Note that the script requires the `huggingface_hub` Python package.
 
 # Training
 
@@ -159,7 +163,7 @@ Train a U-Net segmentation model by running:
 ```
 scripts/train_unet.sh <map style> <baseline> [<fold number>]
 ```
-- `map style`: Cassini, État-Major or SCAN50.
+- `map style`: Cassini, Etat-Major or SCAN50.
 - `baseline`: A, B or C.
     - **A**: fully-supervised direct segmentation. Trains on the labeled subset, excluding one map sheet for testing.
     - **B**: weakly-supervised direct segmentation.
@@ -202,7 +206,7 @@ Once the dataset has been formatted properly, you may train CycleGAN models by r
 ```
 scripts/train_cyclegan.sh <map style> [<experiment name suffix>]
 ```
-- `map style`: Cassini, État-Major or SCAN50.
+- `map style`: Cassini, Etat-Major or SCAN50.
 - `experiment name suffix`: optional naming suffix to avoid overwriting the output of independent training runs.
 
 ### Train on a custom dataset
@@ -228,7 +232,7 @@ python3 $GAN_DIR/train.py \
         --n_epochs 100 \
         --n_epochs_decay 0 \
         --pool_size 0 \
-        --save_by_iter \
+        --save_by_iter
 ```
 
 The values you should change are:
@@ -296,6 +300,32 @@ python3 src/segmentation.py --input_path <image path> [--labels_path <labels pat
                             --crop_size <prediction window size> --log_figures test
 ```
 Run `python3 src/segmentation.py -h` to display more options. `crop_size` should be 1000 for Cassini maps and 500 for État-Major and SCAN50.
+
+# Predictions
+
+You can download the best complete model predictions for each map collection from HuggingFace. For the Cassini maps, these correspond to the fully-supervised segmentation baseline. For the État-Major and SCAN50 map collections, more than one baseline provides useful qualitative results, and so we select several of them. Specifically, we provide the following outputs for each map collection:
+
+- Cassini: fully-supervised (`A`)
+- État-Major: fully-supervised (`A`), translation + segmentation (`C_0`, `C_1`, `C_2`)
+- SCAN50: direct weakly-supervised (`B`), translation + segmentation (`C_0`, `C_1`, `C_2`)
+
+For guidance on which predictions to use for your study, we recommend checking the quantitative results [above](#testing) and the qualitative results shown in Fig. 5 of the paper:
+
+![Qualitative Segmentation Results](images/segmentation_qualitative.png "Qualitative segmentation results for all map collections and baselines")
+
+## Prediction format
+
+We provide georeferenced raw predictions for each dataset patch: single-channel TIF files with pixel values indicating the predicted class: 0 - *background*, 1 - *forest*, 2 - *buildings*, 3 - *hydrography*, 4 - *road*.
+
+## Prediction download
+
+You can download the predictions from HuggingFace by running:
+```
+python3 scripts/download_predictions.py
+```
+If you only need predictions for a specific map collection, you may pass one (or several) of the following flags: `--cassini`, `--etat_major`, `--scan50`.
+
+Note that the script requires the `huggingface_hub` Python package.
 
 # Citation
 

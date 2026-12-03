@@ -91,6 +91,7 @@ class SegmentationLogger(ABC):
                 for label in range(self.num_classes):
                     for c in range(3):
                         out[c, tensor == label] = self.class_colors[label][c]
+                self._save_image(tensor, sample_name, f"{key}_raw.png")
                 tensor = out
             self._save_image(tensor, sample_name, f"{key}.jpeg")
 
@@ -137,9 +138,10 @@ class SegmentationLogger(ABC):
         if isinstance(image_or_tensor, torch.Tensor):
             if len(image_or_tensor.shape) == 3:
                 image_or_tensor = image_or_tensor.permute(1, 2, 0)
-            image_or_tensor = Image.fromarray(
-                (255 * image_or_tensor.cpu().numpy()).astype(np.uint8)
-            )
+                mult = 255
+            else:
+                mult = 1
+            image_or_tensor = Image.fromarray((mult * image_or_tensor.cpu().numpy()).astype(np.uint8))
         subdir = os.path.join(self.figures_dir, subdir)
         os.makedirs(subdir, exist_ok=True)
         image_or_tensor.save(os.path.join(subdir, name))
@@ -392,7 +394,7 @@ class SegmentationLoggerTrain(SegmentationLogger):
 
             # Update Dice EMA
             if phase == "val":
-                metrics = self.matrix.all_per_class_metrics(last=True)
+                metrics = self.matrix.all_per_class_metrics(True)
                 avg_metrics = metrics[1:].mean(dim=0)  # Exclude background
                 last_dice = avg_metrics[Metrics.Dice_coeff.value]
                 if self.last_dice_ema is None:

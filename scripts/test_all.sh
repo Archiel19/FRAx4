@@ -82,7 +82,8 @@ run_gan_reps() {
 }
 
 # Test all baselines for all map collections (styles)
-for style in ${styles[@]}; do
+for style_i in "${!styles[@]}"; do
+    style="${styles[$style_i]}"
     for baseline in ${baselines[@]}; do
         [[ "$style" == "SCAN50" && "$baseline" == "A" ]] && continue
         [[ "$style" == "SCAN50" && -z $log_figures && -z $log_densities ]] && continue

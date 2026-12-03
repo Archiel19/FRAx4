@@ -9,6 +9,7 @@ if [[ ! -d "$dataset_dir" ]]; then
     echo "Usage: $0 [<dataset_dir> (default: $DATA_DIR)]"
     exit 1
 fi
+dataset_dir="$(cd -- "$dataset_dir" && pwd -P)"
 
 dataset_name="FRAx4" # Modify if using a custom dataset
 styles=("Cassini" "Etat-Major" "SCAN50")  # Modify if using a custom dataset
@@ -21,8 +22,8 @@ for style in ${styles[@]}; do
     for ((i=0; i < 2; i++)); do
         target="${parent_dir}/${targets[$i]}"
         source="${dataset_dir}/${style}/${sources[$i]}/raster"
-        rm -rf ${target}
+        rm -rf -- "$target"
         echo "Linking from ${source} to ${target}..."
-        ln -sf ${source} ${target}
+        ln -sf -- "$source" "$target"
     done
 done
