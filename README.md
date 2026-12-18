@@ -1,7 +1,9 @@
 <div align="center">
 
 # Segmenting France Across Four Centuries
-Marta López-Rauhut, Hongyu Zhou, [Loic Landrieu](https://loiclandrieu.com), [Mathieu Aubry](https://mathieuaubry.github.io)
+[Marta López-Rauhut](https://marta-lopez-rauhut.github.io/), Hongyu Zhou, [Loic Landrieu](https://loiclandrieu.com), [Mathieu Aubry](https://mathieuaubry.github.io)
+
+[![Paper](https://img.shields.io/badge/Paper-ICDAR%202025-blue)](https://doi.org/10.1007/978-3-032-04617-8_1) [![arXiv](https://img.shields.io/badge/arXiv-2505.24824-b31b1b)](https://arxiv.org/abs/2505.24824) [![Dataset](https://img.shields.io/badge/Hugging_Face-Dataset-teal)](https://huggingface.co/datasets/martalorau/FRAx4) [![Explorer](https://img.shields.io/badge/Dataset%20explorer-browse-brightgreen)](https://marta-lopez-rauhut.github.io/segmenting-france/explorer)
 </div>
 
 Official implementation of [Segmenting France Across Four Centuries](https://arxiv.org/pdf/2505.24824) (ICDAR 2025).
